@@ -1,59 +1,57 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Horizo API - Agregador de Dados Econômicos
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Um microserviço e API Gateway construído em Laravel para consolidar dados financeiros e macroeconômicos do Brasil e do mundo em um único endpoint padronizado.
 
-## About Laravel
+## O Laboratório (Por que este projeto existe?)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Este projeto nasceu como um laboratório prático para explorar a fundo a Facade `Http::` do Laravel. O foco principal não foi apenas fazer a requisição, mas entender como lidar com a instabilidade de APIs de terceiros utilizando técnicas de resiliência e programação defensiva.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Foi uma oportunidade de colocar a mão na massa e testar recursos do framework em um cenário de integração real, construindo uma base sólida para futuras interfaces visuais.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Funcionalidades
 
-## Learning Laravel
+O agregador consulta múltiplas fontes (HG Brasil e Banco Central do Brasil) e retorna um payload JSON limpo contendo:
+* Macroeconomia: Taxa Selic e IPCA atualizados.
+* Criptomoedas: Cotação e variação do Bitcoin (BTC).
+* Moedas (Forex): Cotação do Dólar (USD) e Euro (EUR).
+* Bolsa de Valores: Pontuação e variação do Ibovespa.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Tecnologias e Aprendizados
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+* PHP 8.x & Laravel: Stack principal da aplicação.
+* Resiliência com HTTP Client: Aplicação de `timeout()` para evitar travamentos caso a API externa demore a responder, e `retry()` para tentar novamente em caso de falhas momentâneas da rede.
+* Tratamento de Dados: Uso de `data_get()` e fallback values (`??`) para evitar que a aplicação quebre caso o JSON da API externa mude ou venha incompleto.
+* Respostas Padronizadas: Retorno em `JsonResponse` com status codes adequados (ex: `503 Service Unavailable` em caso de falha nas fontes).
 
-## Laravel Sponsors
+## Próximos Passos (Roadmap)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Como este é um projeto em evolução, os próximos passos planejados são:
 
-### Premium Partners
+- Otimização de Performance: Implementar `Http::pool` para realizar as requisições ao HGBrasil e BCB de forma concorrente (simultânea), reduzindo o tempo de resposta.
+- Camada de Cache: Adicionar `Cache::remember()` para armazenar os dados temporariamente, evitando estourar o limite de requisições das APIs gratuitas.
+- Front-end Reativo: Construir uma interface de usuário fluida (o ecossistema Vue.js é um forte candidato para consumir e exibir esses dados em tempo real).
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Como rodar localmente
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. Clone o repositório:
+```bash
+git clone https://github.com/Elliton-Luis/horizo-api.git
+```
+2. Instale as dependências:
+```bash
+composer install
+```
+3. Configure o arquivo .env:
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+4. Adicione sua chave da API HG Brasil no .env:
+```bash
+HG_BRASIL_KEY=sua_chave_aqui
+```
+5. Inicie o servidor:
+```bash
+php artisan serve
+```
+6. Acesse o endpoint (exemplo): http://localhost:8000/api/brazil
